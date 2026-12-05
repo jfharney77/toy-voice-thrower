@@ -1,0 +1,17 @@
+{
+  "name": "toy-voice-thrower",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Talk into your phone; a toy with a Bluetooth speaker inside speaks in a character voice.",
+  "scripts": {
+    "start": "node scripts/serve.js",
+    "test": "node --test \"tests/dsp/*.test.js\"",
+    "bench": "node tests/bench/dsp-bench.js",
+    "calibrate": "node tests/bench/calibrate-presets.js",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2"
+  }
+}

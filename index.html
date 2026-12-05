@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#fff7ed" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1b1917" media="(prefers-color-scheme: dark)">
+  <title>Toy Voice</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🧸%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app" id="app">
+    <header class="top">
+      <h1>Toy Voice</h1>
+      <div class="top-actions">
+        <button class="pill" id="sounds-btn" type="button">🎵 Sounds</button>
+        <button class="icon-btn" id="settings-btn" type="button" aria-label="Settings">⚙️</button>
+      </div>
+    </header>
+
+    <div class="banner" id="banner" role="status" hidden>
+      <p id="banner-text"></p>
+      <div class="banner-actions">
+        <button class="pill" id="banner-action" type="button" hidden></button>
+        <button class="icon-btn" id="banner-close" type="button" aria-label="Dismiss">✕</button>
+      </div>
+    </div>
+
+    <section class="voices" aria-label="Voices">
+      <div class="voice-strip" id="voice-strip" role="radiogroup" aria-label="Voice"></div>
+    </section>
+
+    <section class="talk-area">
+      <button class="talk" id="talk" type="button" aria-pressed="false">
+        <span class="talk-ring" aria-hidden="true"></span>
+        <span class="talk-emoji" id="talk-emoji" aria-hidden="true">🎤</span>
+        <span class="talk-label" id="talk-label">Turn on microphone</span>
+      </button>
+      <p class="hint" id="hint">The toy speaks through whichever Bluetooth speaker your phone is connected to.</p>
+    </section>
+
+    <section class="controls">
+      <label class="volume">
+        <span class="volume-label">Toy volume</span>
+        <span class="volume-row">
+          <span aria-hidden="true">🔈</span>
+          <input id="volume" type="range" min="0" max="1" step="0.01" value="0.35" aria-label="Toy volume">
+          <span aria-hidden="true">🔊</span>
+        </span>
+      </label>
+      <button class="toggle" id="handsfree" type="button" role="switch" aria-checked="false">
+        <span class="toggle-knob" aria-hidden="true"></span>
+        <span>Hands-free</span>
+      </button>
+    </section>
+  </main>
+
+  <button class="wake" id="wake" type="button" hidden>Tap to wake</button>
+  <noscript>This app needs JavaScript.</noscript>
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
