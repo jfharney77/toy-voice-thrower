@@ -7,6 +7,7 @@ import { assessRoute, adviceFor, looksBluetooth } from "../audio/route-check.js"
 import { startCeilingNoise, playChime } from "../audio/test-sounds.js";
 import { measureDelay, callModeHint } from "../audio/delay-meter.js";
 import { describeCalibration } from "../audio/hands-free.js";
+import { openRemote } from "./remote.js";
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -55,9 +56,10 @@ export function openSettings(app) {
     item("Set a safe loudness", "Plays the loudest sound the app can make so you can set your phone's volume for little ears.", "Set loudness", () => openLoudness(app), "open-loudness"),
     item("Measure the delay", "Plays a few clicks through the toy and times how long they take to come back.", "Measure delay", () => openDelayMeter(app), "open-delay"),
     item("Hands-free", "Lets you talk without holding the button. Needs a short setup with the toy in place.", "Set up hands-free", () => openHandsFreeSetup(app), "open-handsfree"),
+    item("Remote speaker", "Talk on one device and have the toy's voice play on another, such as a phone left beside the toy.", "Remote speaker", () => openRemote(app), "open-remote"),
     h("div", { class: "card" },
       h("h3", { text: "Privacy" }),
-      h("p", { class: "muted", text: "Your voice goes from the microphone to the speaker and nowhere else. Nothing is recorded, saved or sent over the internet." })),
+      h("p", { class: "muted", text: "Your voice goes from the microphone to the speaker and nowhere else. Nothing is recorded or saved. Nothing is sent over the internet unless you turn on the remote speaker, which sends the changed voice directly to your other device." })),
     h("div", { class: "card" },
       h("h3", { text: "Start over" }),
       h("p", { class: "muted", text: "Removes your saved voices and settings from this phone." }),

@@ -1,7 +1,7 @@
 // Small settings store in localStorage. Everything stays on the phone.
 
 const KEY = "vt.settings.v1";
-const DEFAULTS = { volume: 0.35, micId: null, voiceId: "normal", setupDone: false, loudnessDone: false, micWanted: true };
+const DEFAULTS = { volume: 0.35, micId: null, voiceId: "normal", setupDone: false, loudnessDone: false, micWanted: true, remoteOn: false, remoteCode: "", speakerCode: "" };
 
 export function loadSettings(storage = globalThis.localStorage) {
   try {

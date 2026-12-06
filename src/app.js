@@ -1,4 +1,5 @@
-// Main screen wiring. One page, no accounts, no server, nothing recorded.
+// Main screen wiring. One page, no accounts, nothing recorded. Sound stays on
+// this device unless the remote speaker is switched on.
 
 import { Engine } from "./audio/engine.js";
 import { VoiceLibrary } from "./audio/voices.js";
@@ -11,6 +12,9 @@ import { $, bindHold } from "./ui/dom.js";
 import { renderVoiceStrip, openVoices } from "./ui/voices.js";
 import { openSoundboard } from "./ui/soundboard.js";
 import { openSettings, openSetupCheck, openHandsFreeSetup } from "./ui/settings.js";
+import { openSpeakerView } from "./ui/speaker.js";
+import { RemoteTalker } from "./remote/talker.js";
+import { STATE_TEXT, cleanCode, validCode, remoteAvailable } from "./remote/link.js";
 
 const params = new URLSearchParams(location.search);
 const TEST = params.has("test");
@@ -30,8 +34,11 @@ const app = {
   engine, library, settings, soundboard: null, handsFree: null, test: TEST,
   save: () => saveSettings(settings),
   preset: () => library.get(settings.voiceId) || library.get("normal"),
-  banner, clearBanner, ensureEngine, ensureMic, selectVoice, refresh, setMicWanted,
+  banner, clearBanner, ensureEngine, ensureMic, selectVoice, refresh, setMicWanted, openSpeaker,
 };
+
+app.remote = new RemoteTalker({ engine, settings, save: app.save, iceServers: TEST ? [] : undefined });
+app.remote.addEventListener("change", refresh);
 
 app.handsFree = new HandsFreeController(engine, () => ({
   volume: settings.volume,
@@ -69,6 +76,7 @@ async function ensureEngine() {
     engine.setVolume(settings.volume);
     engine.setPreset(app.preset());
     app.soundboard = new Soundboard(engine.ctx, engine.output.bus);
+    if (settings.remoteOn && remoteAvailable() && !app.remote.on) app.remote.start();
   }
   refresh();
 }
@@ -183,11 +191,17 @@ function refresh() {
   } else if (engine.talking) label = "Talking";
   els.talkLabel.textContent = label;
   els.talkEmoji.textContent = emoji;
-  els.hint.textContent = !micOn
-    ? "The toy speaks through whichever Bluetooth speaker your phone is connected to."
-    : hf
-      ? "Speak close to the phone. The toy talks when you do."
-      : `Hold the button and speak. ${app.preset().name} voice.`;
+  const remote = app.remote.on;
+  els.hint.textContent = remote && app.remote.state !== "connected"
+    ? `Remote speaker: ${STATE_TEXT.talker[app.remote.state]}`
+    : !micOn
+      ? remote
+        ? "Remote speaker connected. Turn on the microphone to talk."
+        : "The toy speaks through whichever Bluetooth speaker your phone is connected to."
+      : hf
+        ? "Speak close to the phone. The toy talks when you do."
+        : `Hold the button and speak. ${app.preset().name} voice${remote ? ", playing on your remote speaker" : ""}.`;
+  els.hint.dataset.remote = remote ? app.remote.state : "";
   els.handsfree.setAttribute("aria-checked", String(hf));
   els.wake.hidden = !(engine.ready && !engine.running && !document.hidden);
   renderVoiceStrip(app, els.strip, () => openVoices(app));
@@ -219,6 +233,10 @@ els.handsfree.addEventListener("click", async () => {
   if (app.handsFree.enabled) {
     app.handsFree.disable();
     refresh();
+    return;
+  }
+  if (app.remote.on) {
+    banner("Hands-free does not work with a remote speaker. Hold the button to talk.");
     return;
   }
   if (!(await ensureMic())) return;
@@ -271,6 +289,32 @@ els.wake.addEventListener("click", async () => {
   refresh();
 });
 
+// --- Speaker mode ------------------------------------------------------------
+
+function openSpeaker(code) {
+  if (app.remote.on) app.remote.stop();
+  app.handsFree.disable();
+  engine.stopMic();
+  settings.speakerCode = code;
+  app.save();
+  $("#app").hidden = true;
+  openSpeakerView(app, code, {
+    onExit: () => {
+      settings.speakerCode = "";
+      app.save();
+      if (params.has("speaker")) {
+        params.delete("speaker");
+        history.replaceState(null, "", location.pathname + (params.size ? `?${params}` : ""));
+      }
+      $("#app").hidden = false;
+      refresh();
+    },
+  });
+}
+
 refresh();
+
+const bootSpeaker = cleanCode(params.get("speaker")) || settings.speakerCode;
+if (validCode(bootSpeaker) && remoteAvailable()) openSpeaker(bootSpeaker);
 
 if (TEST) window.__vt = app;

@@ -45,6 +45,8 @@ Size is a rough guess at implementation effort, including tests and iteration. L
 
 Built and tested: the baseline app, 01, 02, 03, 04, 05, 07, 08. Not built: 06, 09, 10.
 
+Added without a spec: a remote speaker (talk on one device, play on another over WebRTC), described in `../README.md`. It needs a small pairing server, so it sets aside the brief's "no server" rule; the server never receives audio.
+
 Where the build differs from the spec as written:
 
 - **01.** Mode A is a single delay-line tap with pitch-synchronous splices, not two overlapping taps: the two-tap version put pure tones up to 4% off pitch. In Mode B, unvoiced sound passes straight through with matched delay instead of falling back to Mode A. Reported latency (14 ms Mode A, 29 ms Mode B) is exact for the pass-through path; voiced speech in Mode B arrives up to one pitch period later.

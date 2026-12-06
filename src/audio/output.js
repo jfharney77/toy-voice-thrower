@@ -1,6 +1,7 @@
 // The output end of the graph: everything audible joins `bus`, passes the
 // master volume, then the safety limiter. This module makes the only
-// connection to the speaker in the whole app.
+// connection to the speaker in the whole app, and the only feed to a remote
+// speaker; both come after the limiter.
 
 import { DEFAULT_CEILING_DB } from "./dsp/limiter.js";
 
@@ -23,7 +24,11 @@ export class Output {
     this.tap = new AnalyserNode(ctx, { fftSize: 2048, smoothingTimeConstant: 0 });
     this.bus.connect(this.master).connect(this.limiter);
     this.limiter.connect(this.tap);
-    this.limiter.connect(ctx.destination);
+    // `local` is the switch for this device's own speaker. It is closed
+    // while the sound is being sent to a remote speaker instead.
+    this.local = new GainNode(ctx, { gain: 1 });
+    this.limiter.connect(this.local).connect(ctx.destination);
+    this.remote = null;
     this.volume = DEFAULT_VOLUME;
     this.onFault = null;
     this.limiter.port.onmessage = (e) => {
@@ -36,6 +41,19 @@ export class Output {
     const t = this.ctx.currentTime;
     this.master.gain.cancelScheduledValues(t);
     this.master.gain.setTargetAtTime(volumeToGain(this.volume), t, rampSec / 3);
+  }
+
+  setLocal(on) {
+    this.local.gain.setTargetAtTime(on ? 1 : 0, this.ctx.currentTime, 0.01);
+  }
+
+  // The limited output as a stream, for sending to a remote speaker.
+  remoteStream() {
+    if (!this.remote) {
+      this.remote = new MediaStreamAudioDestinationNode(this.ctx, { channelCount: 1 });
+      this.limiter.connect(this.remote);
+    }
+    return this.remote.stream;
   }
 
   // Input that skips the volume control: only for the loudness setup tone,

@@ -265,3 +265,23 @@ textarea { min-height: 80px; resize: vertical; font-family: ui-monospace, Menlo,
 .big-number { font-size: 2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .meter { height: 12px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
 .meter > span { display: block; height: 100%; width: 0%; background: var(--good); transition: width 90ms linear; }
+
+/* Speaker mode */
+.speaker-view {
+  position: fixed; inset: 0; z-index: 5; background: var(--bg);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+  padding: calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom)); text-align: center;
+}
+.speaker-view h1 { margin: 0; font-size: 1.5rem; }
+.speaker-view .muted { color: var(--muted); font-size: 0.92rem; max-width: 34ch; margin: 0; line-height: 1.4; }
+.speaker-emoji { font-size: 4rem; line-height: 1; opacity: 0.45; }
+.speaker-view[data-state="connected"] .speaker-emoji { opacity: 1; }
+.speaker-status { margin: 0; font-size: 1.1rem; font-weight: 600; max-width: 28ch; line-height: 1.4; min-height: 2.8em; }
+.speaker-view[data-state="connected"] .speaker-status { color: var(--good); }
+.speaker-actions { align-items: center; min-height: 120px; }
+.pill.big { min-height: 60px; padding: 0 40px; font-size: 1.15rem; }
+#remote-link, #speaker-code-input {
+  width: 100%; min-height: 44px; border-radius: 12px; border: 1px solid var(--surface-2); background: var(--bg); padding: 0 12px;
+}
+#speaker-code-input { flex: 1; width: auto; min-width: 9ch; text-transform: uppercase; letter-spacing: 0.08em; }
+#remote-code { margin: 0; letter-spacing: 0.08em; }
